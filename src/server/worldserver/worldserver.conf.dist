@@ -5426,3 +5426,39 @@ Discord.Channel.Name = "Discord"
 #                     24 - (A day takes an hour)
 
 Forever.DayCycle.Speed = 1
+
+#
+#    Forever.DayCycle.Schedule
+#        Description: Keep the realm's sky on a fixed real-life day: dawn and nightfall at chosen hours of the realm's
+#                     clock (Forever.DayCycle.RealDawn / RealDusk). The client's own sky turns to day at about 05:30 and
+#                     to night at about 21:00 (Forever.DayCycle.SkyDawn / SkyDusk); the real day is stretched or squeezed
+#                     onto it, and the real night likewise. The scheduled clock is sent at login and every minute, so the
+#                     sky stays on the schedule. When on, Forever.DayCycle.Speed is not used.
+#                     The minimap clock shows the sky's time: tick the local time option on the clock for the real hour.
+#                     Read each time it is sent (.reload config is enough after a change).
+#        Default:     0 - (Off: the sky follows Forever.DayCycle.Speed)
+#                     1 - (On)
+
+Forever.DayCycle.Schedule = 0
+
+#
+#    Forever.DayCycle.RealDawn
+#    Forever.DayCycle.RealDusk
+#        Description: Real-life dawn and nightfall for Forever.DayCycle.Schedule, in minutes after midnight on the
+#                     realm's clock (300 = 05:00, 1140 = 19:00). RealDawn must be earlier than RealDusk.
+#        Default:     300  - (05:00)
+#                     1140 - (19:00)
+
+Forever.DayCycle.RealDawn = 300
+Forever.DayCycle.RealDusk = 1140
+
+#
+#    Forever.DayCycle.SkyDawn
+#    Forever.DayCycle.SkyDusk
+#        Description: The client's sky hours that RealDawn and RealDusk are put on, in minutes after midnight
+#                     (330 = 05:30, 1260 = 21:00). Change them only to fine-tune when the light turns.
+#        Default:     330  - (05:30)
+#                     1260 - (21:00)
+
+Forever.DayCycle.SkyDawn = 330
+Forever.DayCycle.SkyDusk = 1260

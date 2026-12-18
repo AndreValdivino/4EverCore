@@ -60,6 +60,7 @@
 #include "DB2Stores.h"
 #include "DatabaseEnv.h"
 #include "DayCycle.h"
+#include "DayCycleSchedule.h"
 #include "DisableMgr.h"
 #include "DuelPackets.h"
 #include "EquipmentSetPackets.h"
@@ -26955,6 +26956,31 @@ void Player::SendDayCycle() const
     loginSetTimeSpeed.GameTime.SetHour(sky.Hour);
     loginSetTimeSpeed.GameTime.SetMinute(sky.Minute);
     loginSetTimeSpeed.ServerTime = now;
+
+    // Forever.DayCycle.Schedule (DayCycleSchedule.h): a fixed real-life dawn and nightfall. The client lights the world from
+    // ServerTime (a faster GameTime only speeds up the minimap clock and the sun/moon icon), so the scheduled time goes in both.
+    // Sent at login and every minute (classic_day_cycle_schedule.cpp); read from the config each time, so .reload config is
+    // enough after a change.
+    if (GetSkyMode() == DayCycle::SkyMode::Auto && sConfigMgr->GetIntDefault("Forever.DayCycle.Schedule", 0) != 0)
+    {
+        DayCycle::SkySchedule const schedule{
+            sConfigMgr->GetIntDefault("Forever.DayCycle.RealDawn", 300), sConfigMgr->GetIntDefault("Forever.DayCycle.RealDusk", 1140),
+            sConfigMgr->GetIntDefault("Forever.DayCycle.SkyDawn", 330), sConfigMgr->GetIntDefault("Forever.DayCycle.SkyDusk", 1260) };
+        if (schedule.IsValid())
+        {
+            int64 delta = DayCycle::ScheduledSecondOfDay(localSeconds, schedule) - DayCycle::SecondOfDay(localSeconds);
+            if (delta >= 43200)
+                delta -= 86400;
+            else if (delta < -43200)
+                delta += 86400;
+            WowTime const shown = now + Seconds(delta);
+            loginSetTimeSpeed.GameTime = shown;
+            loginSetTimeSpeed.ServerTime = shown;
+            loginSetTimeSpeed.NewSpeed = DayCycle::NormalSpeed * DayCycle::ScheduledPace(localSeconds, schedule);
+        }
+        else
+            TC_LOG_ERROR("server.loading", "Forever.DayCycle.Schedule: RealDawn must be earlier than RealDusk and SkyDawn earlier than SkyDusk (minutes 0-1439); the schedule is not used.");
+    }
     loginSetTimeSpeed.GameTimeHolidayOffset = 0; /// @todo
     loginSetTimeSpeed.ServerTimeHolidayOffset = 0; /// @todo
     SendDirectMessage(loginSetTimeSpeed.Write());
